@@ -438,6 +438,7 @@ export default async function apiRoutes(app) {
     { ...defaultOptions },
   );
 
+  // -----------------------------------------------------------------------------------------------------------------------
   await simpleRoute(
     '/csb',
     'Geographic Lookup Endpoints',
@@ -452,6 +453,29 @@ export default async function apiRoutes(app) {
       LEFT JOIN csb.cdl_code_lookup c
       ON cdl2024 = code
       WHERE ST_Covers(shape, ST_SetSRID(ST_MakePoint($2, $1), 4326))
+      LIMIT 1
+    `,
+    { lat, lon },
+    { ...defaultOptions },
+  );
+
+  // -----------------------------------------------------------------------------------------------------------------------
+  await simpleRoute(
+    '/ftw',
+    'Geographic Lookup Endpoints',
+    'Fields of the World (FTW)',
+    `
+      SELECT
+        id,
+        year,
+        score,
+        ST_Area(geometry::geography) / 4046.8564224 AS acres,
+        Box2D(geometry) AS bbox,
+        ST_AsText(geometry) AS polygon
+      FROM ftw.fields
+      WHERE year = 2024
+        AND ST_Covers(geometry, ST_SetSRID(ST_MakePoint($2, $1), 4326))
+      ORDER BY score DESC NULLS LAST
       LIMIT 1
     `,
     { lat, lon },
