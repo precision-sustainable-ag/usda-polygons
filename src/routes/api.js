@@ -473,7 +473,7 @@ export default async function apiRoutes(app) {
         Box2D(geometry) AS bbox,
         ST_AsText(geometry) AS polygon
       FROM ftw.fields
-      WHERE year = 2024
+      WHERE year = 2025
         AND ST_Covers(geometry, ST_SetSRID(ST_MakePoint($2, $1), 4326))
       ORDER BY score DESC NULLS LAST
       LIMIT 1
