@@ -1,15 +1,15 @@
-import 'dotenv/config';
 import { createReadStream } from 'node:fs';
 import { parser } from 'stream-json';
 import { pick } from 'stream-json/filters/pick.js';
 import { streamArray } from 'stream-json/streamers/stream-array.js';
+import 'dotenv/config';
 import pg from 'pg';
 
-const [filename, yearArg = '2025'] = process.argv.slice(2);
+const [filename, yearArg = '2025', stateCode] = process.argv.slice(2);
 const year = Number(yearArg);
 
-if (!filename || !Number.isInteger(year)) {
-  throw new Error('Usage: node import-ftw.mjs file.geojson [year]');
+if (!filename || !Number.isInteger(year) || !/^[A-Z]{2}$/.test(stateCode ?? '')) {
+  throw new Error('Usage: node import-ftw.mjs file.geojson [year] STATE_CODE');
 }
 
 const BATCH_SIZE = 100;
@@ -19,9 +19,7 @@ const db = new pg.Client({
   port: Number(process.env.DB_PORT || 5432),
   user: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
-  ssl: process.env.DB_SSL === 'true'
-    ? { rejectUnauthorized: false }
-    : false,
+  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
 });
 
 async function insertBatch(features) {
@@ -31,21 +29,31 @@ async function insertBatch(features) {
   const values = features.map((feature, i) => {
     const properties = feature.properties ?? {};
     const score = Number(properties.score);
-    const p = i * 4;
+    const p = i * 5;
 
     params.push(
       year,
       properties.score != null && Number.isFinite(score) ? score : null,
       properties,
       JSON.stringify(feature.geometry),
+      stateCode,
     );
 
-    return `($${p + 1}, $${p + 2}, $${p + 3}, ST_SetSRID(ST_GeomFromGeoJSON($${p + 4}), 4326))`;
+    return `(
+      $${p + 1},
+      $${p + 2},
+      $${p + 3},
+      ST_SetSRID(ST_GeomFromGeoJSON($${p + 4}), 4326),
+      $${p + 5}
+    )`;
   });
 
   await db.query(
-    `INSERT INTO ftw.fields (year, score, properties, geometry)
-     VALUES ${values.join(',\n')}`,
+    `
+      INSERT INTO ftw.fields
+        (year, score, properties, geometry, state_code)
+      VALUES ${values.join(',\n')}
+    `,
     params,
   );
 }

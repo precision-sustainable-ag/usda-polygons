@@ -471,14 +471,22 @@ export default async function apiRoutes(app) {
         score,
         ST_Area(geometry::geography) / 4046.8564224 AS acres,
         Box2D(geometry) AS bbox,
-        ST_AsText(geometry) AS polygon
+        ST_AsText(
+          ST_Transform(
+              ST_SimplifyPreserveTopology(
+                  ST_Transform(geometry, 5070),
+                  $3::float8
+              ),
+              4326
+          )
+      ) AS polygon
       FROM ftw.fields
       WHERE year = 2025
         AND ST_Covers(geometry, ST_SetSRID(ST_MakePoint($2, $1), 4326))
       ORDER BY score DESC NULLS LAST
       LIMIT 1
     `,
-    { lat, lon },
+    { lat, lon, simplify: { type: 'number', default: 5, examples: [5], description: 'Geometry simplification tolerance in meters (0 = no simplification)' } },
     { ...defaultOptions },
   );
 
