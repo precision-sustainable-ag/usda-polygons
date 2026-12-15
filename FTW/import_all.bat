@@ -27,7 +27,7 @@ call import-ftw.bat Nevada NV
 call import-ftw.bat "New Hampshire" NH
 call import-ftw.bat "New Jersey" NJ
 call import-ftw.bat "New Mexico" NM
-call import-ftw.bat "New York" NY
+call import-ftw.bat "New York State" NY
 call import-ftw.bat "North Carolina" NC
 call import-ftw.bat "North Dakota" ND
 call import-ftw.bat Ohio OH
@@ -42,7 +42,7 @@ call import-ftw.bat Texas TX
 call import-ftw.bat Utah UT
 call import-ftw.bat Vermont VT
 call import-ftw.bat Virginia VA
-call import-ftw.bat Washington WA
+call import-ftw.bat "Washington State" WA
 call import-ftw.bat "West Virginia" WV
 call import-ftw.bat Wisconsin WI
 call import-ftw.bat Wyoming WY

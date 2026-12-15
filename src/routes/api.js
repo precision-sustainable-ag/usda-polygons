@@ -486,7 +486,35 @@ export default async function apiRoutes(app) {
       ORDER BY score DESC NULLS LAST
       LIMIT 1
     `,
-    { lat, lon, simplify: { type: 'number', default: 5, examples: [5], description: 'Geometry simplification tolerance in meters (0 = no simplification)' } },
+    {
+      lat,
+      lon,
+      simplify: {
+        type: 'number',
+        default: 5,
+        examples: [5],
+        description: 'Geometry simplification tolerance in meters (0 = no simplification)',
+      },
+    },
+    { ...defaultOptions },
+  );
+
+  await simpleRoute(
+    '/maryland-field',
+    'Geographic Lookup Endpoints',
+    'Maryland 2026 Field Boundary',
+    `
+      SELECT
+        objectid,
+        cluid,
+        ST_Area(geometry::geography) / 4046.8564224 AS acres,
+        Box2D(geometry) AS bbox,
+        ST_AsText(geometry) AS polygon
+      FROM maryland.fields_2026
+      WHERE objectid = $1
+      LIMIT 1
+    `,
+    { objectid: { type: 'number' } },
     { ...defaultOptions },
   );
 
